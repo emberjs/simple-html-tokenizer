@@ -1,6 +1,8 @@
 import {
   tokenize,
+  Tokenizer,
   EventedTokenizer,
+  HTML5NamedCharRefs,
   TokenizerDelegate,
   EntityParser,
   Doctype,
@@ -614,6 +616,105 @@ QUnit.test('tokens: comment start-tag Chars end-tag', function(assert) {
     locInfo(chars('Chars\n'), 2, 24, 3, 0),
     locInfo(endTag('div'), 3, 0, 3, 6)
   ]);
+});
+
+QUnit.module('simple-html-tokenizer - known bugs');
+
+QUnit.test('A comment that starts with a dash keeps the character after the dash', function(assert) {
+  let tokens = tokenize('<!---x-->');
+  assert.deepEqual(tokens, [comment('-x')]);
+});
+
+// The named entity table is a plain object, so a lookup by name also finds
+// the members of Object.prototype.
+let objectPrototypeNames = [
+  'constructor',
+  'hasOwnProperty',
+  'isPrototypeOf',
+  'propertyIsEnumerable',
+  'toLocaleString',
+  'toString',
+  'valueOf'
+];
+
+objectPrototypeNames.forEach((name) => {
+  QUnit.test(`&${name}; in text is kept as literal text`, function(assert) {
+    let tokens = tokenize(`&${name};`);
+    assert.deepEqual(tokens, [chars(`&${name};`)]);
+  });
+
+  QUnit.test(`&${name}; in an attribute value is kept as literal text`, function(assert) {
+    let tokens = tokenize(`<div title="&${name};">`);
+    assert.deepEqual(tokens, [startTag('div', [['title', `&${name};`, true]])]);
+  });
+
+  QUnit.test(`EntityParser with an empty table does not decode ${name}`, function(assert) {
+    let entityParser = new EntityParser({});
+    // Compare the type, because the QUnit reporter crashes when it prints a
+    // function as the actual value.
+    assert.strictEqual(typeof entityParser.parse(name), 'undefined');
+  });
+});
+
+QUnit.test('A doctype with a SYSTEM keyword and a system identifier', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html SYSTEM "about:legacy-compat">');
+  assert.deepEqual(tokens, [doctype(undefined, 'about:legacy-compat')]);
+});
+
+QUnit.test('A doctype with two spaces between PUBLIC and the public identifier', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html PUBLIC  "x">');
+  assert.deepEqual(tokens, [doctype('x')]);
+});
+
+// These two inputs make the tokenizer loop forever in the
+// afterDoctypePublicKeyword state, which would hang the whole test run.
+// They are skipped until that bug is fixed. Change QUnit.skip to QUnit.test
+// to run them.
+QUnit.skip('A doctype with an unquoted public identifier does not hang', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html PUBLIC x>');
+  assert.strictEqual(tokens.length, 1);
+  assert.strictEqual(tokens[0].type, 'Doctype');
+});
+
+QUnit.skip('A doctype with no space after PUBLIC does not hang', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html PUBLIC"x">');
+  assert.strictEqual(tokens.length, 1);
+  assert.strictEqual(tokens[0].type, 'Doctype');
+});
+
+QUnit.test('The position does not move past the end of the input', function(assert) {
+  let entityParser = new EntityParser(HTML5NamedCharRefs);
+  let eventedTokenizer = new EventedTokenizer(new Tokenizer(entityParser), entityParser);
+  let input = '<!DOCTYPE html PUBLIC';
+
+  eventedTokenizer.tokenizePart(input);
+
+  assert.strictEqual(eventedTokenizer.line, 1);
+  assert.strictEqual(eventedTokenizer.column, input.length);
+});
+
+// The doctype keyword code consumes one character more than the keyword, so
+// on the joined string it consumes the newline. When the input ends right
+// after the keyword, that extra consume moves past the end and the newline
+// at the start of the next part is skipped without counting a new line.
+// When the extra consume stops at the end, the next part starts in the
+// beforeDoctypePublicIdentifier state, so this test also needs that state
+// to have a handler.
+QUnit.test('Tokenizing a doctype in two parts matches tokenizing the joined string', function(assert) {
+  let firstPart = '<!DOCTYPE html PUBLIC';
+  let secondPart = '\n"x">';
+  let tokenizer = new Tokenizer(new EntityParser(HTML5NamedCharRefs), { loc: true });
+
+  let tokens = [
+    ...tokenizer.tokenizePart(firstPart),
+    ...tokenizer.tokenizePart(secondPart)
+  ];
+  let eofToken = tokenizer.tokenizeEOF();
+  if (eofToken !== undefined) {
+    tokens.push(eofToken);
+  }
+
+  assert.deepEqual(tokens, tokenize(firstPart + secondPart, { loc: true }));
 });
 
 function chars(s?: string): Chars {
