@@ -720,6 +720,17 @@ QUnit.test('tokens: comment start-tag Chars end-tag', function(assert) {
   ]);
 });
 
+QUnit.test('consume() at the end of the input does not move the position', function(assert) {
+  let entityParser = new EntityParser(HTML5NamedCharRefs);
+  let eventedTokenizer = new EventedTokenizer(new Tokenizer(entityParser), entityParser);
+
+  eventedTokenizer.tokenizePart('a\n');
+  eventedTokenizer.consume();
+
+  assert.strictEqual(eventedTokenizer.line, 2);
+  assert.strictEqual(eventedTokenizer.column, 0);
+});
+
 function chars(s?: string): Chars {
   return {
     type: 'Chars',

@@ -73,6 +73,10 @@ export default class EventedTokenizer {
   consume() {
     let char = this.peek();
 
+    if (this.index >= this.input.length) {
+      return char;
+    }
+
     this.index++;
 
     if (char === '\n') {
