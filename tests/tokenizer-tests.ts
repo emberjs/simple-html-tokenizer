@@ -382,6 +382,14 @@ QUnit.test('A (buggy) comment that contains two --', function(assert) {
   assert.deepEqual(tokens, [comment(' A questionable -- appears ')]);
 });
 
+QUnit.test('A comment that starts with a dash keeps the character after the dash', function(assert) {
+  let tokens = tokenize('<!---x-->');
+  assert.deepEqual(tokens, [comment('-x')]);
+
+  tokens = tokenize('<!--- hello -->');
+  assert.deepEqual(tokens, [comment('- hello ')]);
+});
+
 QUnit.test('Character references are expanded', function(assert) {
   let tokens = tokenize(
     '&quot;Foo &amp; Bar&quot; &lt; &#60;&#x3c; &#x3C; &LT; &NotGreaterFullEqual; &Borksnorlax; &nleqq;'
