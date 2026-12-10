@@ -253,7 +253,6 @@ export default class EventedTokenizer {
           this.consume();
           this.consume();
           this.consume();
-          this.consume();
         }
 
         if (isPublic) {
@@ -280,6 +279,8 @@ export default class EventedTokenizer {
         this.consume();
         if (this.delegate.endDoctype) this.delegate.endDoctype();
         this.transitionTo('beforeData');
+      } else {
+        this.transitionTo('bogusDoctype');
       }
     },
 

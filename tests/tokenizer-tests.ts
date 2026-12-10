@@ -1,7 +1,10 @@
 import {
   tokenize,
+  Tokenizer,
   EventedTokenizer,
+  HTML5NamedCharRefs,
   TokenizerDelegate,
+  TokenizerState,
   EntityParser,
   Doctype,
   StartTag,
@@ -181,6 +184,19 @@ QUnit.test('A doctype with two spaces between PUBLIC and the public identifier',
 
   tokens = tokenize('<!DOCTYPE html PUBLIC  >');
   assert.deepEqual(tokens, [doctype()], 'no identifier');
+});
+
+QUnit.test('A doctype with an unquoted public identifier does not hang', function(assert) {
+  let tokens = tokenizeOrThrowIfStuck('<!DOCTYPE html PUBLIC x><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')]);
+});
+
+QUnit.test('A doctype with no space after the keyword', function(assert) {
+  let tokens = tokenizeOrThrowIfStuck('<!DOCTYPE html PUBLIC"x"><p>');
+  assert.deepEqual(tokens, [doctype('x'), startTag('p')]);
+
+  tokens = tokenizeOrThrowIfStuck('<!DOCTYPE html SYSTEM"x"><p>');
+  assert.deepEqual(tokens, [doctype(undefined, 'x'), startTag('p')]);
 });
 
 // https://html.spec.whatwg.org/multipage/parsing.html#bogus-doctype-state
@@ -764,4 +780,28 @@ function locInfo(
 function withSyntaxError(message: string, result: Token) {
   result.syntaxError = message;
   return result;
+}
+
+// Tokenizes like `tokenize`, but throws instead of looping forever when a
+// state handler neither consumes a character nor changes the state.
+function tokenizeOrThrowIfStuck(input: string): Token[] {
+  let tokenizer = new Tokenizer(new EntityParser(HTML5NamedCharRefs));
+  let eventedTokenizer = (tokenizer as unknown as { tokenizer: EventedTokenizer }).tokenizer;
+  let states = eventedTokenizer.states;
+
+  (Object.keys(states) as TokenizerState[]).forEach((name) => {
+    let handler = states[name];
+    if (handler === undefined) {
+      return;
+    }
+    states[name] = function(this: EventedTokenizer) {
+      let { state, line, column } = this;
+      handler.call(this);
+      if (this.state === state && this.line === line && this.column === column) {
+        throw new Error(`stuck in the ${state} state`);
+      }
+    };
+  });
+
+  return tokenizer.tokenize(input);
 }
