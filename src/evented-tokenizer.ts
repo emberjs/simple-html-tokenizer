@@ -202,11 +202,12 @@ export default class EventedTokenizer {
     },
 
     doctype() {
-      let char = this.consume();
+      let char = this.peek();
 
       if (isSpace(char)) {
-        this.transitionTo('beforeDoctypeName');
+        this.consume();
       }
+      this.transitionTo('beforeDoctypeName');
     },
 
     beforeDoctypeName() {
@@ -214,6 +215,9 @@ export default class EventedTokenizer {
 
       if (isSpace(char)) {
         return;
+      } else if (char === '>') {
+        if (this.delegate.endDoctype) this.delegate.endDoctype();
+        this.transitionTo('beforeData');
       } else {
         this.transitionTo('doctypeName');
         if (this.delegate.appendToDoctypeName) this.delegate.appendToDoctypeName(char.toLowerCase());
