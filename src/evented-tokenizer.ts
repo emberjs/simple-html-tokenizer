@@ -283,6 +283,26 @@ export default class EventedTokenizer {
       }
     },
 
+    beforeDoctypePublicIdentifier() {
+      let char = this.peek();
+
+      if (isSpace(char)) {
+        this.consume();
+      } else if (char === '"') {
+        this.transitionTo('doctypePublicIdentifierDoubleQuoted');
+        this.consume();
+      } else if (char === "'") {
+        this.transitionTo('doctypePublicIdentifierSingleQuoted');
+        this.consume();
+      } else if (char === '>') {
+        this.consume();
+        if (this.delegate.endDoctype) this.delegate.endDoctype();
+        this.transitionTo('beforeData');
+      } else {
+        this.transitionTo('bogusDoctype');
+      }
+    },
+
     doctypePublicIdentifierDoubleQuoted() {
       let char = this.consume();
 
@@ -339,6 +359,47 @@ export default class EventedTokenizer {
       }
     },
 
+    afterDoctypeSystemKeyword() {
+      let char = this.peek();
+
+      if (isSpace(char)) {
+        this.transitionTo('beforeDoctypeSystemIdentifier');
+        this.consume();
+      } else if (char === '"') {
+        this.transitionTo('doctypeSystemIdentifierDoubleQuoted');
+        this.consume();
+      } else if (char === "'") {
+        this.transitionTo('doctypeSystemIdentifierSingleQuoted');
+        this.consume();
+      } else if (char === '>') {
+        this.consume();
+        if (this.delegate.endDoctype) this.delegate.endDoctype();
+        this.transitionTo('beforeData');
+      } else {
+        this.transitionTo('bogusDoctype');
+      }
+    },
+
+    beforeDoctypeSystemIdentifier() {
+      let char = this.peek();
+
+      if (isSpace(char)) {
+        this.consume();
+      } else if (char === '"') {
+        this.transitionTo('doctypeSystemIdentifierDoubleQuoted');
+        this.consume();
+      } else if (char === "'") {
+        this.transitionTo('doctypeSystemIdentifierSingleQuoted');
+        this.consume();
+      } else if (char === '>') {
+        this.consume();
+        if (this.delegate.endDoctype) this.delegate.endDoctype();
+        this.transitionTo('beforeData');
+      } else {
+        this.transitionTo('bogusDoctype');
+      }
+    },
+
     doctypeSystemIdentifierDoubleQuoted() {
       let char = this.consume();
 
@@ -371,6 +432,15 @@ export default class EventedTokenizer {
       if (isSpace(char)) {
         return;
       } else if (char === '>') {
+        if (this.delegate.endDoctype) this.delegate.endDoctype();
+        this.transitionTo('beforeData');
+      }
+    },
+
+    bogusDoctype() {
+      let char = this.consume();
+
+      if (char === '>') {
         if (this.delegate.endDoctype) this.delegate.endDoctype();
         this.transitionTo('beforeData');
       }
