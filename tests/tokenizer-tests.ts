@@ -138,6 +138,21 @@ QUnit.test('does not fail if delegate does not include doctype methods', functio
   ]);
 });
 
+QUnit.test('A doctype with no name ends at its >', function(assert) {
+  let unnamedDoctype: Doctype = { type: 'Doctype', name: '' };
+
+  let tokens = tokenize('<!DOCTYPE><p>hello world</p>');
+  assert.deepEqual(tokens, [unnamedDoctype, startTag('p'), chars('hello world'), endTag('p')]);
+
+  tokens = tokenize('<!DOCTYPE ><p>');
+  assert.deepEqual(tokens, [unnamedDoctype, startTag('p')], 'space before the >');
+});
+
+QUnit.test('A doctype with no space before its name', function(assert) {
+  let tokens = tokenize('<!DOCTYPEhtml><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')]);
+});
+
 QUnit.test('Doctype', function(assert) {
   let tokens = tokenize('<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">');
   assert.deepEqual(tokens, [ doctype('-//W3C//DTD HTML 4.01//EN', 'http://www.w3.org/TR/html4/strict.dtd') ], 'Standard HTML 4.01 Strict doctype');
