@@ -618,16 +618,15 @@ QUnit.test('tokens: comment start-tag Chars end-tag', function(assert) {
   ]);
 });
 
-QUnit.test('The position does not move past the end of the input', function(assert) {
+QUnit.test('consume() at the end of the input does not move the position', function(assert) {
   let entityParser = new EntityParser(HTML5NamedCharRefs);
   let eventedTokenizer = new EventedTokenizer(new Tokenizer(entityParser), entityParser);
-  // The doctype keyword code consumes one character more than the keyword.
-  let input = '<!DOCTYPE html PUBLIC';
 
-  eventedTokenizer.tokenizePart(input);
+  eventedTokenizer.tokenizePart('a\n');
+  eventedTokenizer.consume();
 
-  assert.strictEqual(eventedTokenizer.line, 1);
-  assert.strictEqual(eventedTokenizer.column, input.length);
+  assert.strictEqual(eventedTokenizer.line, 2);
+  assert.strictEqual(eventedTokenizer.column, 0);
 });
 
 function chars(s?: string): Chars {
