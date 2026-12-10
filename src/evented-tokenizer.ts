@@ -399,7 +399,7 @@ export default class EventedTokenizer {
         this.delegate.finishComment();
         this.transitionTo('beforeData');
       } else {
-        this.delegate.appendToCommentData('-');
+        this.delegate.appendToCommentData('-' + char);
         this.transitionTo('comment');
       }
     },
