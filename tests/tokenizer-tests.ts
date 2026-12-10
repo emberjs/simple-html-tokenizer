@@ -438,6 +438,37 @@ QUnit.test('Numeric character references mix with surrounding text', function(as
   assert.deepEqual(tokens, [chars('Don\u2019t miss the 9\u20135 shift \uD83D\uDE00')]);
 });
 
+// The named entity table is a plain object, so a lookup by name must not find
+// the members of Object.prototype.
+let objectPrototypeNames = [
+  'constructor',
+  'hasOwnProperty',
+  'isPrototypeOf',
+  'propertyIsEnumerable',
+  'toLocaleString',
+  'toString',
+  'valueOf'
+];
+
+objectPrototypeNames.forEach((name) => {
+  QUnit.test(`&${name}; in text is kept as literal text`, function(assert) {
+    let tokens = tokenize(`&${name};`);
+    assert.deepEqual(tokens, [chars(`&${name};`)]);
+  });
+
+  QUnit.test(`&${name}; in an attribute value is kept as literal text`, function(assert) {
+    let tokens = tokenize(`<div title="&${name};">`);
+    assert.deepEqual(tokens, [startTag('div', [['title', `&${name};`, true]])]);
+  });
+
+  QUnit.test(`EntityParser with an empty table does not decode ${name}`, function(assert) {
+    let entityParser = new EntityParser({});
+    // Compare the type, because the QUnit reporter crashes when it prints a
+    // function as the actual value.
+    assert.strictEqual(typeof entityParser.parse(name), 'undefined');
+  });
+});
+
 // https://html.spec.whatwg.org/multipage/syntax.html#element-restrictions
 QUnit.test('A newline immediately following a <pre> tag is stripped', function(assert) {
   let tokens = tokenize("<pre>\nhello</pre>");
