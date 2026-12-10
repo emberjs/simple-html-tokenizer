@@ -1,6 +1,8 @@
 import {
   tokenize,
+  Tokenizer,
   EventedTokenizer,
+  HTML5NamedCharRefs,
   TokenizerDelegate,
   EntityParser,
   Doctype,
@@ -614,6 +616,18 @@ QUnit.test('tokens: comment start-tag Chars end-tag', function(assert) {
     locInfo(chars('Chars\n'), 2, 24, 3, 0),
     locInfo(endTag('div'), 3, 0, 3, 6)
   ]);
+});
+
+QUnit.test('The position does not move past the end of the input', function(assert) {
+  let entityParser = new EntityParser(HTML5NamedCharRefs);
+  let eventedTokenizer = new EventedTokenizer(new Tokenizer(entityParser), entityParser);
+  // The doctype keyword code consumes one character more than the keyword.
+  let input = '<!DOCTYPE html PUBLIC';
+
+  eventedTokenizer.tokenizePart(input);
+
+  assert.strictEqual(eventedTokenizer.line, 1);
+  assert.strictEqual(eventedTokenizer.column, input.length);
 });
 
 function chars(s?: string): Chars {
