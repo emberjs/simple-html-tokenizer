@@ -1,5 +1,21 @@
 # Changelog
 
+## Release (2026-12-10)
+
+* simple-html-tokenizer 1.0.1 (patch)
+
+#### :bug: Bug Fix
+* `simple-html-tokenizer`
+  * [#131](https://github.com/emberjs/simple-html-tokenizer/pull/131) Stop consume moving past the end of the input ([@evoactivity](https://github.com/evoactivity))
+  * [#132](https://github.com/emberjs/simple-html-tokenizer/pull/132) End a doctype with no name at its > ([@evoactivity](https://github.com/evoactivity))
+  * [#130](https://github.com/emberjs/simple-html-tokenizer/pull/130) Stop a doctype hanging after the PUBLIC keyword ([@evoactivity](https://github.com/evoactivity))
+  * [#129](https://github.com/emberjs/simple-html-tokenizer/pull/129) Add handlers for the doctype states that had none ([@evoactivity](https://github.com/evoactivity))
+  * [#128](https://github.com/emberjs/simple-html-tokenizer/pull/128) Decode only the named character references in the table ([@evoactivity](https://github.com/evoactivity))
+  * [#127](https://github.com/emberjs/simple-html-tokenizer/pull/127) Keep the character after a comment's starting dash ([@evoactivity](https://github.com/evoactivity))
+
+#### Committers: 1
+- Liam ([@evoactivity](https://github.com/evoactivity))
+
 ## Release (2026-10-16)
 
 * simple-html-tokenizer 1.0.0 (major)
