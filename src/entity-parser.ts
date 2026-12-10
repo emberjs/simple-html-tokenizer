@@ -52,7 +52,7 @@ export default class EntityParser {
       return decodeNumericCharRef(parseInt(matches[1], 10));
     }
     matches = entity.match(NAMED);
-    if (matches) {
+    if (matches && Object.prototype.hasOwnProperty.call(this.named, matches[1])) {
       return this.named[matches[1]];
     }
   }
