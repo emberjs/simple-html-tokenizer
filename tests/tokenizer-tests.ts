@@ -158,6 +158,40 @@ QUnit.test('Doctype', function(assert) {
   assert.deepEqual(tokens, [comment(' comment '), doctype()], 'DOCTYPE after comments is valid');
 });
 
+QUnit.test('A doctype with a SYSTEM keyword and a system identifier', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html SYSTEM "about:legacy-compat">');
+  assert.deepEqual(tokens, [doctype(undefined, 'about:legacy-compat')]);
+
+  tokens = tokenize("<!DOCTYPE html SYSTEM 'about:legacy-compat'>");
+  assert.deepEqual(tokens, [doctype(undefined, 'about:legacy-compat')]);
+
+  tokens = tokenize('<!DOCTYPE html SYSTEM  "about:legacy-compat">');
+  assert.deepEqual(tokens, [doctype(undefined, 'about:legacy-compat')], 'two spaces before the identifier');
+
+  tokens = tokenize('<!DOCTYPE html SYSTEM >');
+  assert.deepEqual(tokens, [doctype()], 'no identifier');
+});
+
+QUnit.test('A doctype with two spaces between PUBLIC and the public identifier', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html PUBLIC  "x">');
+  assert.deepEqual(tokens, [doctype('x')]);
+
+  tokens = tokenize("<!DOCTYPE html PUBLIC  'x'>");
+  assert.deepEqual(tokens, [doctype('x')]);
+
+  tokens = tokenize('<!DOCTYPE html PUBLIC  >');
+  assert.deepEqual(tokens, [doctype()], 'no identifier');
+});
+
+// https://html.spec.whatwg.org/multipage/parsing.html#bogus-doctype-state
+QUnit.test('A doctype with an unquoted identifier skips the rest of the doctype', function(assert) {
+  let tokens = tokenize('<!DOCTYPE html PUBLIC  x "y"><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')]);
+
+  tokens = tokenize('<!DOCTYPE html SYSTEM x "y"><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')]);
+});
+
 QUnit.test('Simple content', function(assert) {
   let tokens = tokenize('hello');
   assert.deepEqual(tokens, [chars('hello')]);
