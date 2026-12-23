@@ -660,8 +660,11 @@ export default class EventedTokenizer {
       } else {
         this.transitionTo('attributeValueUnquoted');
         this.delegate.beginAttributeValue(false);
-        this.consume();
-        this.delegate.appendToAttributeValue(char);
+        // leave a `&` to the attributeValueUnquoted state, which expands it
+        if (char !== '&') {
+          this.consume();
+          this.delegate.appendToAttributeValue(char);
+        }
       }
     },
 
