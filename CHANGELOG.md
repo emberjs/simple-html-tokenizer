@@ -1,5 +1,17 @@
 # Changelog
 
+## Release (2026-12-23)
+
+* simple-html-tokenizer 1.0.2 (patch)
+
+#### :bug: Bug Fix
+* `simple-html-tokenizer`
+  * [#133](https://github.com/emberjs/simple-html-tokenizer/pull/133) End a comment that closes with more than two dashes ([@marco8154](https://github.com/marco8154))
+  * [#134](https://github.com/emberjs/simple-html-tokenizer/pull/134) Expand a character reference at the start of an unquoted attribute value ([@marco8154](https://github.com/marco8154))
+
+#### Committers: 1
+- m815 ([@marco8154](https://github.com/marco8154))
+
 ## Release (2026-12-10)
 
 * simple-html-tokenizer 1.0.1 (patch)

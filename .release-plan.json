@@ -2,8 +2,8 @@
   "solution": {
     "simple-html-tokenizer": {
       "impact": "patch",
-      "oldVersion": "1.0.0",
-      "newVersion": "1.0.1",
+      "oldVersion": "1.0.1",
+      "newVersion": "1.0.2",
       "tagName": "latest",
       "constraints": [
         {
@@ -14,5 +14,5 @@
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-10)\n\n* simple-html-tokenizer 1.0.1 (patch)\n\n#### :bug: Bug Fix\n* `simple-html-tokenizer`\n  * [#131](https://github.com/emberjs/simple-html-tokenizer/pull/131) Stop consume moving past the end of the input ([@evoactivity](https://github.com/evoactivity))\n  * [#132](https://github.com/emberjs/simple-html-tokenizer/pull/132) End a doctype with no name at its > ([@evoactivity](https://github.com/evoactivity))\n  * [#130](https://github.com/emberjs/simple-html-tokenizer/pull/130) Stop a doctype hanging after the PUBLIC keyword ([@evoactivity](https://github.com/evoactivity))\n  * [#129](https://github.com/emberjs/simple-html-tokenizer/pull/129) Add handlers for the doctype states that had none ([@evoactivity](https://github.com/evoactivity))\n  * [#128](https://github.com/emberjs/simple-html-tokenizer/pull/128) Decode only the named character references in the table ([@evoactivity](https://github.com/evoactivity))\n  * [#127](https://github.com/emberjs/simple-html-tokenizer/pull/127) Keep the character after a comment's starting dash ([@evoactivity](https://github.com/evoactivity))\n\n#### Committers: 1\n- Liam ([@evoactivity](https://github.com/evoactivity))\n"
+  "description": "## Release (2026-12-23)\n\n* simple-html-tokenizer 1.0.2 (patch)\n\n#### :bug: Bug Fix\n* `simple-html-tokenizer`\n  * [#133](https://github.com/emberjs/simple-html-tokenizer/pull/133) End a comment that closes with more than two dashes ([@marco8154](https://github.com/marco8154))\n  * [#134](https://github.com/emberjs/simple-html-tokenizer/pull/134) Expand a character reference at the start of an unquoted attribute value ([@marco8154](https://github.com/marco8154))\n\n#### Committers: 1\n- m815 ([@marco8154](https://github.com/marco8154))\n"
 }
