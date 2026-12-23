@@ -455,6 +455,20 @@ QUnit.test('A comment that starts with a dash keeps the character after the dash
   assert.deepEqual(tokens, [comment('- hello ')]);
 });
 
+QUnit.test('A comment that ends with more than two dashes', function(assert) {
+  let tokens = tokenize('<!-- hello ---><p>');
+  assert.deepEqual(tokens, [comment(' hello -'), startTag('p')]);
+
+  tokens = tokenize('<!-- hello ----><p>');
+  assert.deepEqual(tokens, [comment(' hello --'), startTag('p')]);
+
+  tokens = tokenize('<!-----><p>');
+  assert.deepEqual(tokens, [comment('-'), startTag('p')]);
+
+  tokens = tokenize('<!-- a ---b --><p>');
+  assert.deepEqual(tokens, [comment(' a ---b '), startTag('p')]);
+});
+
 QUnit.test('Character references are expanded', function(assert) {
   let tokens = tokenize(
     '&quot;Foo &amp; Bar&quot; &lt; &#60;&#x3c; &#x3C; &LT; &NotGreaterFullEqual; &Borksnorlax; &nleqq;'

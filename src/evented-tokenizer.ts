@@ -510,6 +510,8 @@ export default class EventedTokenizer {
       if (char === '>') {
         this.delegate.finishComment();
         this.transitionTo('beforeData');
+      } else if (char === '-') {
+        this.delegate.appendToCommentData(char);
       } else {
         this.delegate.appendToCommentData('--' + char);
         this.transitionTo('comment');
