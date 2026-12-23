@@ -122,9 +122,23 @@ export default class EventedTokenizer {
   private isIgnoredEndTag(): boolean {
     let tag = this.tagNameBuffer;
 
-    return (tag === 'title' && this.input.substring(this.index, this.index + 8) !== '</title>') ||
-      (tag === 'style' && this.input.substring(this.index, this.index + 8) !== '</style>') ||
-      (tag === 'script' && this.input.substring(this.index, this.index + 9) !== '</script>');
+    if (tag !== 'title' && tag !== 'style' && tag !== 'script') {
+      return false;
+    }
+
+    let endTag = `</${tag}`;
+    let end = this.index + endTag.length;
+
+    if (this.input.substring(this.index, end) !== endTag) {
+      return true;
+    }
+
+    // an end tag can have whitespace before its `>`
+    while (isSpace(this.input.charAt(end))) {
+      end++;
+    }
+
+    return this.input.charAt(end) !== '>';
   }
 
   states: { [k in TokenizerState]?: (this: EventedTokenizer) => void } = {
