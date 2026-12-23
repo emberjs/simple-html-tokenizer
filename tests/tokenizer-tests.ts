@@ -612,6 +612,23 @@ QUnit.test('The script element content restrictions', function(assert) {
   assert.deepEqual(tokens, [startTag('script'), chars('&quot;hey <b>there</b><!-- comment -->'), endTag('script')]);
 });
 
+QUnit.test('The end tag of a title, style or script element can have trailing whitespace', function(assert) {
+  for (let name of ['title', 'style', 'script']) {
+    let tokens = tokenize(`<${name}>a</${name}\n  ><p>b</p>`);
+    assert.deepEqual(tokens, [
+      startTag(name),
+      chars('a'),
+      endTag(name),
+      startTag('p'),
+      chars('b'),
+      endTag('p')
+    ]);
+
+    tokens = tokenize(`<${name}>a</${name}s ></${name} >`);
+    assert.deepEqual(tokens, [startTag(name), chars(`a</${name}s >`), endTag(name)]);
+  }
+});
+
 QUnit.test('Two following script tags', function(assert) {
   let tokens = tokenize("<script><!-- comment --></script> <script>second</script>");
 
