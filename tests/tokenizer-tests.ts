@@ -352,6 +352,14 @@ QUnit.test('Invalid character in attribute name', function(assert) {
   ]);
 });
 
+QUnit.test('An unquoted attribute value that starts with a character reference', function(assert) {
+  let tokens = tokenize('<div title=&quot;foo&quot;>');
+  assert.deepEqual(tokens, [startTag('div', [['title', '"foo"', false]])]);
+
+  tokens = tokenize('<div title=&foo>');
+  assert.deepEqual(tokens, [startTag('div', [['title', '&foo', false]])]);
+});
+
 QUnit.test('A tag with multiple attributes', function(assert) {
   let tokens = tokenize('<div id=foo class="bar baz" href=\'bat\'>');
   assert.deepEqual(tokens, [
