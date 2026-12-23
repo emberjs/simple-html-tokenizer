@@ -553,6 +553,32 @@ QUnit.test('A newline immediately following a closing </pre> tag is not stripped
   assert.deepEqual(tokens, [chars('\n'), startTag('pre'), chars('hello'), endTag('pre'), chars('\n')]);
 });
 
+QUnit.test('A newline following a comment in a <pre> tag is not stripped', function(assert) {
+  let tokens = tokenize("<pre><!-- hi -->\nhello</pre>");
+  assert.deepEqual(tokens, [startTag('pre'), comment(' hi '), chars('\nhello'), endTag('pre')]);
+});
+
+QUnit.test('A newline following flushed content in a <pre> tag is not stripped', function(assert) {
+  // this is how Glimmer tokenizes `<pre>{{foo}}\nhello</pre>` and
+  // `<pre>a{{foo}}\nhello</pre>`
+  for (let start of ['<pre>', '<pre>a']) {
+    let tokenizer = new Tokenizer(new EntityParser(HTML5NamedCharRefs));
+    let eventedTokenizer = (tokenizer as unknown as { tokenizer: EventedTokenizer }).tokenizer;
+
+    eventedTokenizer.tokenizePart(start);
+    eventedTokenizer.flushData();
+
+    assert.deepEqual(tokenizer.tokenizePart('\nhello</pre>'), [chars('\nhello'), endTag('pre')]);
+  }
+});
+
+QUnit.test('A newline in a later part immediately following a <pre> tag is stripped', function(assert) {
+  let tokenizer = new Tokenizer(new EntityParser(HTML5NamedCharRefs));
+
+  assert.deepEqual(tokenizer.tokenizePart('<pre>'), [startTag('pre')]);
+  assert.deepEqual(tokenizer.tokenizePart('\nhello</pre>'), [chars('hello'), endTag('pre')]);
+});
+
 // https://html.spec.whatwg.org/multipage/syntax.html#element-restrictions
 QUnit.test('A newline immediately following a <PRE> tag is stripped', function(assert) {
   let tokens = tokenize("<PRE>\nhello</PRE>");

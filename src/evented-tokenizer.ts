@@ -12,6 +12,9 @@ export default class EventedTokenizer {
 
   private tagNameBuffer = '';
 
+  // whether nothing has followed the most recent start tag yet
+  private isAfterStartTag = false;
+
   constructor(
     private delegate: TokenizerDelegate,
     private entityParser: EntityParser,
@@ -24,6 +27,7 @@ export default class EventedTokenizer {
     this.transitionTo('beforeData');
     this.input = '';
     this.tagNameBuffer = '';
+    this.isAfterStartTag = false;
 
     this.index = 0;
     this.line = 1;
@@ -63,6 +67,9 @@ export default class EventedTokenizer {
     if (this.state === 'data') {
       this.delegate.finishData();
       this.transitionTo('beforeData');
+    } else if (this.state === 'beforeData') {
+      // whatever comes next is separate from the input so far
+      this.isAfterStartTag = false;
     }
   }
 
@@ -130,13 +137,15 @@ export default class EventedTokenizer {
   states: { [k in TokenizerState]?: (this: EventedTokenizer) => void } = {
     beforeData() {
       let char = this.peek();
+      let isAfterStartTag = this.isAfterStartTag;
+      this.isAfterStartTag = false;
 
       if (char === '<' && !this.isIgnoredEndTag()) {
         this.transitionTo('tagOpen');
         this.markTagStart();
         this.consume();
       } else {
-        if (this.mode === 'precompile' && char === '\n') {
+        if (this.mode === 'precompile' && char === '\n' && isAfterStartTag) {
           let tag = this.tagNameBuffer.toLowerCase();
 
           if (tag === 'pre' || tag === 'textarea') {
@@ -177,6 +186,7 @@ export default class EventedTokenizer {
       } else if (!isSpace(char)) {
         this.transitionTo('tagName');
         this.tagNameBuffer = '';
+        this.isAfterStartTag = true;
         this.delegate.beginStartTag();
         this.appendToTagName(char);
       }
